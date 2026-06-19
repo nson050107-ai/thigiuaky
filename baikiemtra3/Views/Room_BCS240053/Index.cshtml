@@ -1,0 +1,146 @@
+﻿@model IEnumerable<Room_BCS240053>
+@{
+    ViewData["Title"] = "Danh sách phòng trọ";
+    string currentSearch = ViewData["CurrentSearch"] as string ?? "";
+    string currentAvail = ViewData["CurrentAvailable"] as string ?? "";
+    string currentSort = ViewData["CurrentSort"] as string ?? "";
+    string currentMaxPrice = ViewData["CurrentMaxPrice"] as string ?? "";
+}
+
+<h2>Danh sách phòng trọ</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form method="get" asp-action="Index" class="mb-3">
+    <div class="row g-2">
+
+        <div class="col-md-3">
+            <input type="text" name="searchString" class="form-control"
+                   placeholder="Tên phòng..." value="@currentSearch" />
+        </div>
+
+        <div class="col-md-2">
+            <select name="roomTypeId" class="form-select" asp-items="ViewBag.RoomTypeId">
+                <option value="">-- Loại phòng --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="isAvailable" class="form-select">
+                <option value="">-- Trạng thái --</option>
+                @if (currentAvail == "True")
+                {
+                    <option value="true" selected>Còn phòng</option>
+                    <option value="false">Hết phòng</option>
+                }
+                else if (currentAvail == "False")
+                {
+                    <option value="true">Còn phòng</option>
+                    <option value="false" selected>Hết phòng</option>
+                }
+                else
+                {
+                    <option value="true">Còn phòng</option>
+                    <option value="false">Hết phòng</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <input type="number" name="maxPrice" class="form-control"
+                   placeholder="Giá tối đa..." value="@currentMaxPrice"
+                   min="0" step="100000" />
+        </div>
+
+        <div class="col-md-2">
+            <select name="sortOrder" class="form-select">
+                <option value="">-- Sắp xếp --</option>
+                @if (currentSort == "price_asc")
+                {
+                    <option value="price_asc" selected>Giá tăng dần</option>
+                    <option value="price_desc">Giá giảm dần</option>
+                    <option value="area_desc">Diện tích giảm dần</option>
+                }
+                else if (currentSort == "price_desc")
+                {
+                    <option value="price_asc">Giá tăng dần</option>
+                    <option value="price_desc" selected>Giá giảm dần</option>
+                    <option value="area_desc">Diện tích giảm dần</option>
+                }
+                else if (currentSort == "area_desc")
+                {
+                    <option value="price_asc">Giá tăng dần</option>
+                    <option value="price_desc">Giá giảm dần</option>
+                    <option value="area_desc" selected>Diện tích giảm dần</option>
+                }
+                else
+                {
+                    <option value="price_asc">Giá tăng dần</option>
+                    <option value="price_desc">Giá giảm dần</option>
+                    <option value="area_desc">Diện tích giảm dần</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Lọc</button>
+        </div>
+
+    </div>
+</form>
+
+<a asp-action="Create" class="btn btn-success mb-3">+ Thêm phòng</a>
+
+@if (ViewBag.NoResult != null)
+{
+    <div class="alert alert-warning">@ViewBag.NoResult</div>
+}
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Tên phòng</th>
+            <th>Loại phòng</th>
+            <th>Giá (VNĐ)</th>
+            <th>Diện tích (m²)</th>
+            <th>Giá/m²</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var room in Model)
+        {
+            <tr>
+                <td>@room.Name</td>
+                <td>@room.RoomType?.Name</td>
+                <td>@room.Price.ToString("N0") đ</td>
+                <td>@room.Area m²</td>
+                <td>@room.PricePerSqm.ToString("N0") đ/m²</td>
+                <td>
+                    @if (room.IsAvailable)
+                    {
+                        <span class="badge bg-success">Còn phòng</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">Hết phòng</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-info btn-sm">Chi tiết</a>
+                    <a asp-action="Edit" asp-route-id="@room.Id" class="btn btn-warning btn-sm">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@room.Id" class="btn btn-danger btn-sm">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+>

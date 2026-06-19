@@ -1,0 +1,76 @@
+﻿@model Room_BCS240053
+@{
+    ViewData["Title"] = "Chi tiết phòng";
+}
+
+<h2>Chi tiết phòng: @Model.Name</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Loại phòng</dt>
+    <dd class="col-sm-9">@Model.RoomType?.Name</dd>
+
+    <dt class="col-sm-3">Giá thuê</dt>
+    <dd class="col-sm-9">@Model.Price.ToString("N0") đ/tháng</dd>
+
+    <dt class="col-sm-3">Diện tích</dt>
+    <dd class="col-sm-9">@Model.Area m²</dd>
+
+    <dt class="col-sm-3">Giá/m²</dt>
+    <dd class="col-sm-9">@Model.PricePerSqm.ToString("N0") đ/m²</dd>
+
+    <dt class="col-sm-3">Trạng thái</dt>
+    <dd class="col-sm-9">@(Model.IsAvailable ? "Còn phòng" : "Hết phòng")</dd>
+
+    <dt class="col-sm-3">Mô tả</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+</dl>
+
+<h4>Hình ảnh phòng</h4>
+
+@if (ViewBag.NoImage != null)
+{
+    <div class="alert alert-warning">@ViewBag.NoImage</div>
+}
+else
+{
+    <div class="row">
+        @foreach (var img in Model.RoomImages!)
+        {
+            <div class="col-md-3 mb-3">
+                <div class="card @(img.IsThumbnail ? "border-primary border-3" : "")">
+                    <img src="@img.ImageUrl" class="card-img-top" style="height:180px;object-fit:cover;"
+                         onerror="this.src='/images/no-image.png'" />
+                    <div class="card-body p-2 text-center">
+                        @if (img.IsThumbnail)
+                        {
+                            <span class="badge bg-primary">Ảnh đại diện</span>
+                        }
+                        else
+                        {
+                            <!-- Nút đặt làm ảnh đại diện -->
+                            <form asp-controller="RoomImage_BCS240053"
+                                  asp-action="SetThumbnail" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="imageId" value="@img.Id" />
+                                <input type="hidden" name="roomId" value="@Model.Id" />
+                                <button type="submit" class="btn btn-outline-primary btn-sm">
+                                    Đặt làm đại diện
+                                </button>
+                            </form>
+                        }
+                        <a asp-controller="RoomImage_BCS240053"
+                           asp-action="Edit" asp-route-id="@img.Id"
+                           class="btn btn-warning btn-sm mt-1">Sửa</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="mt-3">
+    <a asp-controller="RoomImage_BCS240053" asp-action="Create"
+       class="btn btn-success">+ Thêm ảnh</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Sửa phòng</a>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</div>

@@ -1,0 +1,41 @@
+﻿@model IEnumerable<RoomType_BCS240053>
+@{
+    ViewData["Title"] = "Loại phòng";
+}
+
+<h2>Danh sách loại phòng</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<a asp-action="Create" class="btn btn-success mb-3">+ Thêm loại phòng</a>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Tên loại phòng</th>
+            <th>Mô tả</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var rt in Model)
+        {
+            <tr>
+                <td>@rt.Name</td>
+                <td>@rt.Description</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@rt.Id" class="btn btn-info btn-sm">Chi tiết</a>
+                    <a asp-action="Edit" asp-route-id="@rt.Id" class="btn btn-warning btn-sm">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@rt.Id" class="btn btn-danger btn-sm">Xóa</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
